@@ -22,8 +22,8 @@ using Microsoft.Win32;
 [assembly: System.Reflection.AssemblyCompany("anny")]
 [assembly: System.Reflection.AssemblyCopyright("© 2026 anny")]
 [assembly: System.Reflection.AssemblyDescription("Windows 托盘常驻的校园网（锐捷 ePortal）自动认证工具")]
-[assembly: System.Reflection.AssemblyVersion("1.4.1.0")]
-[assembly: System.Reflection.AssemblyFileVersion("1.4.1.0")]
+[assembly: System.Reflection.AssemblyVersion("1.5.0.0")]
+[assembly: System.Reflection.AssemblyFileVersion("1.5.0.0")]
 
 // 用户数据目录：优先 %APPDATA%\RuijieAuth；该目录不可写时（例如进程被降权运行）
 // 依次回退到 %LOCALAPPDATA% 和程序目录，保证配置与日志一定写得出去
@@ -180,27 +180,29 @@ class Config
                 case "tType": cfg.TType = val; break;
                 case "redirectUrl": cfg.RedirectUrl = val; break;
                 case "intervalMinutes":
-                    int m; if (int.TryParse(val, out m) && m >= 1) cfg.IntervalMinutes = m;
+                    int m; if (int.TryParse(val, out m) && m >= 1 && m <= 1440) cfg.IntervalMinutes = m;
                     break;
             }
         }
         return cfg;
     }
 
-    // 只更新账号密码两行，保留其他高级参数；文件不存在则新建
-    public static void SaveCredentials(string path, string userId, string password)
+    // 只更新用户可改的三项（账号、密码、检查间隔），保留其他高级参数；文件不存在则新建
+    public static void SaveSettings(string path, string userId, string password, int intervalMinutes)
     {
         var lines = new List<string>();
         if (File.Exists(path)) lines.AddRange(File.ReadAllLines(path, Encoding.UTF8));
-        bool hasUser = false, hasPass = false;
+        bool hasUser = false, hasPass = false, hasInt = false;
         for (int i = 0; i < lines.Count; i++)
         {
             var t = lines[i].TrimStart();
             if (t.StartsWith("userId=")) { lines[i] = "userId=" + userId; hasUser = true; }
             else if (t.StartsWith("password=")) { lines[i] = "password=" + password; hasPass = true; }
+            else if (t.StartsWith("intervalMinutes=")) { lines[i] = "intervalMinutes=" + intervalMinutes; hasInt = true; }
         }
         if (!hasUser) lines.Insert(0, "userId=" + userId);
         if (!hasPass) lines.Insert(1, "password=" + password);
+        if (!hasInt) lines.Insert(2, "intervalMinutes=" + intervalMinutes);
         File.WriteAllLines(path, lines.ToArray(), Encoding.UTF8);
     }
 }
@@ -209,39 +211,78 @@ class Config
 class SettingsForm : Form
 {
     TextBox userBox, passBox;
+    ComboBox intervalBox;
 
-    public SettingsForm(string userId, string password)
+    public SettingsForm(string userId, string password, int intervalMinutes)
     {
-        Text = "校园网自动认证 - 账号设置";
+        Text = "校园网自动认证 - 设置";
         FormBorderStyle = FormBorderStyle.FixedDialog;
         MaximizeBox = false; MinimizeBox = false;
         StartPosition = FormStartPosition.CenterScreen;
-        ClientSize = new Size(340, 150);
+        ClientSize = new Size(392, 226);
         TopMost = true;
 
-        var lblUser = new Label { Text = "校园网账号（学号）", Location = new Point(16, 18), AutoSize = true };
-        userBox = new TextBox { Location = new Point(150, 15), Width = 170, Text = userId };
-        var lblPass = new Label { Text = "校园网密码", Location = new Point(16, 50), AutoSize = true };
-        passBox = new TextBox { Location = new Point(150, 47), Width = 170, Text = password, UseSystemPasswordChar = true };
-        var showPass = new CheckBox { Text = "显示密码", Location = new Point(150, 74), AutoSize = true };
+        var lblUser = new Label { Text = "校园网账号（学号）", Location = new Point(16, 20), AutoSize = true };
+        userBox = new TextBox { Location = new Point(178, 17), Width = 194, Text = userId };
+        var lblPass = new Label { Text = "校园网密码", Location = new Point(16, 52), AutoSize = true };
+        passBox = new TextBox { Location = new Point(178, 49), Width = 194, Text = password, UseSystemPasswordChar = true };
+        var showPass = new CheckBox { Text = "显示密码", Location = new Point(178, 76), AutoSize = true };
         showPass.CheckedChanged += delegate { passBox.UseSystemPasswordChar = !showPass.Checked; };
 
-        var ok = new Button { Text = "保存", DialogResult = DialogResult.OK, Location = new Point(150, 108), Width = 80 };
-        var cancel = new Button { Text = "取消", DialogResult = DialogResult.Cancel, Location = new Point(240, 108), Width = 80 };
+        var lblInt = new Label { Text = "检查网络间隔", Location = new Point(16, 110), AutoSize = true };
+        intervalBox = new ComboBox();
+        intervalBox.Location = new Point(178, 107);
+        intervalBox.Width = 72;
+        intervalBox.DropDownStyle = ComboBoxStyle.DropDown; // 既可下拉选，也可直接输入
+        intervalBox.Items.AddRange(new object[] { "1", "5", "10", "30" });
+        intervalBox.Text = intervalMinutes.ToString();
+        var lblMin = new Label { Text = "分钟（1-1440，可自行填写）", Location = new Point(256, 110), AutoSize = true };
+
+        var hint = new Label();
+        hint.Text = "间隔越短越勤快，也越耗电；联网/断网等变化会自动立即检测，这里只是兜底。";
+        hint.Location = new Point(16, 142);
+        hint.AutoSize = false;
+        hint.Size = new Size(360, 18);
+        hint.ForeColor = Color.Gray;
+
+        var ok = new Button { Text = "保存", DialogResult = DialogResult.OK, Location = new Point(178, 182), Width = 90 };
+        var cancel = new Button { Text = "取消", DialogResult = DialogResult.Cancel, Location = new Point(282, 182), Width = 90 };
         ok.Click += delegate
         {
             if (userBox.Text.Trim().Length == 0 || passBox.Text.Length == 0)
             {
                 MessageBox.Show(this, "账号和密码都不能为空", "提示", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 DialogResult = DialogResult.None;
+                return;
+            }
+            int m;
+            if (!int.TryParse(intervalBox.Text.Trim(), out m) || m < 1 || m > 1440)
+            {
+                MessageBox.Show(this, "检查间隔请填 1 到 1440 之间的整数（分钟）", "提示",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                DialogResult = DialogResult.None;
             }
         };
         AcceptButton = ok; CancelButton = cancel;
-        Controls.AddRange(new Control[] { lblUser, userBox, lblPass, passBox, showPass, ok, cancel });
+        Controls.AddRange(new Control[] {
+            lblUser, userBox, lblPass, passBox, showPass,
+            lblInt, intervalBox, lblMin, hint, ok, cancel
+        });
     }
 
     public string UserId { get { return userBox.Text.Trim(); } }
     public string Password { get { return passBox.Text; } }
+
+    // 非法输入已经在保存时拦掉，这里再兜一层
+    public int IntervalMinutes
+    {
+        get
+        {
+            int m;
+            if (int.TryParse(intervalBox.Text.Trim(), out m) && m >= 1 && m <= 1440) return m;
+            return 10;
+        }
+    }
 }
 
 // 单实例提示窗口：用普通 WinForms 窗口实现，保证一定可点击
@@ -322,7 +363,7 @@ class TrayContext : ApplicationContext
         statusItem.Enabled = false;
         var checkItem = new ToolStripMenuItem("立即检测并认证");
         checkItem.Click += delegate { StartCheck(); };
-        var settingsItem = new ToolStripMenuItem("账号设置...");
+        var settingsItem = new ToolStripMenuItem("设置（账号 / 检查间隔）...");
         settingsItem.Click += delegate { ShowSettings(); };
         var logItem = new ToolStripMenuItem("打开日志");
         logItem.Click += delegate
@@ -365,7 +406,7 @@ class TrayContext : ApplicationContext
         NetworkChange.NetworkAvailabilityChanged += OnNetworkChanged;
         NetworkChange.NetworkAddressChanged += OnNetworkChanged;
 
-        Log("托盘程序启动 v1.4.1，定时兜底间隔 " + cfg.IntervalMinutes + " 分钟，网络变化即时触发");
+        Log("托盘程序启动 v1.5.0，定时兜底间隔 " + cfg.IntervalMinutes + " 分钟，网络变化即时触发");
 
         // 首次运行未配置账号 → 弹出设置窗口
         if (string.IsNullOrEmpty(cfg.UserId) || string.IsNullOrEmpty(cfg.Password))
@@ -383,14 +424,14 @@ class TrayContext : ApplicationContext
     void ShowSettings()
     {
         var cfg = Config.Load(configFile);
-        using (var form = new SettingsForm(cfg.UserId, cfg.Password))
+        using (var form = new SettingsForm(cfg.UserId, cfg.Password, cfg.IntervalMinutes))
         {
             if (form.ShowDialog() == DialogResult.OK)
             {
                 try
                 {
-                    Config.SaveCredentials(configFile, form.UserId, form.Password);
-                    Log("账号设置已保存（账号 " + form.UserId + "）");
+                    Config.SaveSettings(configFile, form.UserId, form.Password, form.IntervalMinutes);
+                    Log("设置已保存（账号 " + form.UserId + "，检查间隔 " + form.IntervalMinutes + " 分钟）");
                     StartCheck();
                 }
                 catch (Exception ex)
@@ -442,7 +483,7 @@ class TrayContext : ApplicationContext
                 }
                 else if (string.IsNullOrEmpty(cfg.UserId) || string.IsNullOrEmpty(cfg.Password))
                 {
-                    status = "离线：未配置账号（右键托盘→账号设置）";
+                    status = "离线：未配置账号（右键托盘→设置）";
                     Log(status);
                 }
                 else

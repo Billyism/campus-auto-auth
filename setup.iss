@@ -2,7 +2,7 @@
 ; 编译：ISCC.exe setup.iss   或直接双击 compile-setup.cmd
 
 #define MyAppName "校园网自动认证"
-#define MyAppVersion "1.4.1"
+#define MyAppVersion "1.5.0"
 #define MyAppExeName "RuijieAuth.exe"
 
 [Setup]
