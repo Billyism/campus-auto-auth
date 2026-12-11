@@ -75,6 +75,22 @@ build.cmd
 - 程序不是锐捷官方产品，只是复刻了 ePortal 的登录请求流程。
 - 仅在你自己的账号上使用，不要拿去做批量认证之类的操作。
 
+## 隐私与脱敏说明
+
+本仓库公开后不会包含任何人的凭据或身份信息，具体约定如下：
+
+- **不含账号密码**：`config.ini` 被 `.gitignore` 排除，仓库里只有空模板 `config.ini.example`。提交前已扫描过全部 Git 历史，确认账号、密码从未被提交。
+- **不含本机路径**：脚本一律使用 `%~dp0`、`%APPDATA%`、`{localappdata}` 等环境变量，不出现绝对路径与用户名。
+- **不含第三方密钥**：项目早期 DDNS 相关的 API Key 与本项目无关，且从未进入本仓库。
+- **提交作者身份**：提交作者统一为 `anny <Billyism@users.noreply.github.com>`，使用 GitHub 的 noreply 地址，不暴露真实邮箱。
+- **默认 ePortal 参数**：`authHost` / `nasIp` 等是校园网门户的公开地址（同一网络内人人可见），不是凭据，保留为示例以便开箱可用；非本校用户需按自己学校修改。
+
+如果你是使用者：你自己的 `config.ini` 里是**明文密码**，请勿提交到任何仓库、勿截图外发。
+
+## 致谢
+
+- `ChineseSimplified.isl` 为 Inno Setup 简体中文语言包，来自 [kira-96/Inno-Setup-Chinese-Simplified-Translation](https://github.com/kira-96/Inno-Setup-Chinese-Simplified-Translation)，版权归其作者所有。
+- 编译链使用 Windows 自带的 .NET Framework `csc.exe` 与 [Inno Setup](https://jrsoftware.org/isinfo.php)，无其他第三方依赖。
 ## 许可
 
 个人自用工具，未附许可协议。如需使用请自行评估风险。
