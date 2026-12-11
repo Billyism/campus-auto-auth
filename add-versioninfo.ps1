@@ -15,7 +15,7 @@ param(
     [string]$Product    = '校园网自动认证',
     [string]$Desc       = '校园网自动认证',
     [string]$Copyright  = '© 2026 anny',
-    [string]$Version    = '1.5.0.0',
+    [string]$Version    = '1.5.1.0',
     [string]$OriginalName = 'RuijieAuth.exe'
 )
 

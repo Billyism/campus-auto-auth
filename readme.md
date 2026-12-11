@@ -13,16 +13,16 @@ Windows 托盘常驻的校园网（锐捷 ePortal）自动认证工具。连上�
 
 | 项目 | 说明 |
 |---|---|
-| 文件名 | `RuijieAuth-Setup-1.5.0.exe` |
-| 版本 | v1.5.0 |
-| 大小 | 2047186 字节（约 2.0 MB） |
-| SHA256 | `07CD85965E879F29E0EDBB0F4480381C80FACC8269386D2707CAB6F78323A998` |
+| 文件名 | `RuijieAuth-Setup-1.5.1.exe` |
+| 版本 | v1.5.1 |
+| 大小 | 2047158 字节（约 2.0 MB） |
+| SHA256 | `08D1D63EC86697CF35994D6B9A0250F8F84D8901D169DBC2C104B41BD1A6707D` |
 | 安装方式 | 用户级安装，**不需要管理员权限** |
 
 下载后可自行校验完整性：
 
 ```powershell
-Get-FileHash .\RuijieAuth-Setup-1.5.0.exe -Algorithm SHA256
+Get-FileHash .\RuijieAuth-Setup-1.5.1.exe -Algorithm SHA256
 ```
 
 ## 特性

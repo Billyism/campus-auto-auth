@@ -22,8 +22,8 @@ using Microsoft.Win32;
 [assembly: System.Reflection.AssemblyCompany("anny")]
 [assembly: System.Reflection.AssemblyCopyright("© 2026 anny")]
 [assembly: System.Reflection.AssemblyDescription("Windows 托盘常驻的校园网（锐捷 ePortal）自动认证工具")]
-[assembly: System.Reflection.AssemblyVersion("1.5.0.0")]
-[assembly: System.Reflection.AssemblyFileVersion("1.5.0.0")]
+[assembly: System.Reflection.AssemblyVersion("1.5.1.0")]
+[assembly: System.Reflection.AssemblyFileVersion("1.5.1.0")]
 
 // 用户数据目录：优先 %APPDATA%\RuijieAuth；该目录不可写时（例如进程被降权运行）
 // 依次回退到 %LOCALAPPDATA% 和程序目录，保证配置与日志一定写得出去
@@ -219,13 +219,13 @@ class SettingsForm : Form
         FormBorderStyle = FormBorderStyle.FixedDialog;
         MaximizeBox = false; MinimizeBox = false;
         StartPosition = FormStartPosition.CenterScreen;
-        ClientSize = new Size(392, 226);
+        ClientSize = new Size(420, 244);
         TopMost = true;
 
         var lblUser = new Label { Text = "校园网账号（学号）", Location = new Point(16, 20), AutoSize = true };
-        userBox = new TextBox { Location = new Point(178, 17), Width = 194, Text = userId };
+        userBox = new TextBox { Location = new Point(178, 17), Width = 226, Text = userId };
         var lblPass = new Label { Text = "校园网密码", Location = new Point(16, 52), AutoSize = true };
-        passBox = new TextBox { Location = new Point(178, 49), Width = 194, Text = password, UseSystemPasswordChar = true };
+        passBox = new TextBox { Location = new Point(178, 49), Width = 226, Text = password, UseSystemPasswordChar = true };
         var showPass = new CheckBox { Text = "显示密码", Location = new Point(178, 76), AutoSize = true };
         showPass.CheckedChanged += delegate { passBox.UseSystemPasswordChar = !showPass.Checked; };
 
@@ -236,17 +236,17 @@ class SettingsForm : Form
         intervalBox.DropDownStyle = ComboBoxStyle.DropDown; // 既可下拉选，也可直接输入
         intervalBox.Items.AddRange(new object[] { "1", "5", "10", "30" });
         intervalBox.Text = intervalMinutes.ToString();
-        var lblMin = new Label { Text = "分钟（1-1440，可自行填写）", Location = new Point(256, 110), AutoSize = true };
+        var lblMin = new Label { Text = "分钟（1-1440）", Location = new Point(256, 110), AutoSize = true };
 
         var hint = new Label();
-        hint.Text = "间隔越短越勤快，也越耗电；联网/断网等变化会自动立即检测，这里只是兜底。";
+        hint.Text = "间隔越短越耗电。\r\n联网、断网变化会自动立即检测，此处只是兜底轮询。";
         hint.Location = new Point(16, 142);
         hint.AutoSize = false;
-        hint.Size = new Size(360, 18);
+        hint.Size = new Size(388, 32);
         hint.ForeColor = Color.Gray;
 
-        var ok = new Button { Text = "保存", DialogResult = DialogResult.OK, Location = new Point(178, 182), Width = 90 };
-        var cancel = new Button { Text = "取消", DialogResult = DialogResult.Cancel, Location = new Point(282, 182), Width = 90 };
+        var ok = new Button { Text = "保存", DialogResult = DialogResult.OK, Location = new Point(222, 200), Width = 88 };
+        var cancel = new Button { Text = "取消", DialogResult = DialogResult.Cancel, Location = new Point(318, 200), Width = 88 };
         ok.Click += delegate
         {
             if (userBox.Text.Trim().Length == 0 || passBox.Text.Length == 0)
@@ -363,7 +363,7 @@ class TrayContext : ApplicationContext
         statusItem.Enabled = false;
         var checkItem = new ToolStripMenuItem("立即检测并认证");
         checkItem.Click += delegate { StartCheck(); };
-        var settingsItem = new ToolStripMenuItem("设置（账号 / 检查间隔）...");
+        var settingsItem = new ToolStripMenuItem("设置账号");
         settingsItem.Click += delegate { ShowSettings(); };
         var logItem = new ToolStripMenuItem("打开日志");
         logItem.Click += delegate
@@ -406,7 +406,7 @@ class TrayContext : ApplicationContext
         NetworkChange.NetworkAvailabilityChanged += OnNetworkChanged;
         NetworkChange.NetworkAddressChanged += OnNetworkChanged;
 
-        Log("托盘程序启动 v1.5.0，定时兜底间隔 " + cfg.IntervalMinutes + " 分钟，网络变化即时触发");
+        Log("托盘程序启动 v1.5.1，定时兜底间隔 " + cfg.IntervalMinutes + " 分钟，网络变化即时触发");
 
         // 首次运行未配置账号 → 弹出设置窗口
         if (string.IsNullOrEmpty(cfg.UserId) || string.IsNullOrEmpty(cfg.Password))
@@ -483,7 +483,7 @@ class TrayContext : ApplicationContext
                 }
                 else if (string.IsNullOrEmpty(cfg.UserId) || string.IsNullOrEmpty(cfg.Password))
                 {
-                    status = "离线：未配置账号（右键托盘→设置）";
+                    status = "离线：未配置账号（右键托盘→设置账号）";
                     Log(status);
                 }
                 else
