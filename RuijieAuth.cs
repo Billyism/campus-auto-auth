@@ -17,10 +17,13 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using Microsoft.Win32;
 
-[assembly: System.Reflection.AssemblyTitle("RuijieAuth")]
+[assembly: System.Reflection.AssemblyTitle("校园网自动认证")]
 [assembly: System.Reflection.AssemblyProduct("校园网自动认证")]
-[assembly: System.Reflection.AssemblyVersion("1.4.0.0")]
-[assembly: System.Reflection.AssemblyFileVersion("1.4.0.0")]
+[assembly: System.Reflection.AssemblyCompany("anny")]
+[assembly: System.Reflection.AssemblyCopyright("© 2026 anny")]
+[assembly: System.Reflection.AssemblyDescription("Windows 托盘常驻的校园网（锐捷 ePortal）自动认证工具")]
+[assembly: System.Reflection.AssemblyVersion("1.4.1.0")]
+[assembly: System.Reflection.AssemblyFileVersion("1.4.1.0")]
 
 // 用户数据目录：优先 %APPDATA%\RuijieAuth；该目录不可写时（例如进程被降权运行）
 // 依次回退到 %LOCALAPPDATA% 和程序目录，保证配置与日志一定写得出去
@@ -362,7 +365,7 @@ class TrayContext : ApplicationContext
         NetworkChange.NetworkAvailabilityChanged += OnNetworkChanged;
         NetworkChange.NetworkAddressChanged += OnNetworkChanged;
 
-        Log("托盘程序启动 v1.4.0，定时兜底间隔 " + cfg.IntervalMinutes + " 分钟，网络变化即时触发");
+        Log("托盘程序启动 v1.4.1，定时兜底间隔 " + cfg.IntervalMinutes + " 分钟，网络变化即时触发");
 
         // 首次运行未配置账号 → 弹出设置窗口
         if (string.IsNullOrEmpty(cfg.UserId) || string.IsNullOrEmpty(cfg.Password))

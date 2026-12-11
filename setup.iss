@@ -2,7 +2,7 @@
 ; 编译：ISCC.exe setup.iss   或直接双击 compile-setup.cmd
 
 #define MyAppName "校园网自动认证"
-#define MyAppVersion "1.4.0"
+#define MyAppVersion "1.4.1"
 #define MyAppExeName "RuijieAuth.exe"
 
 [Setup]
@@ -10,7 +10,8 @@ AppId={{9E4B7C21-6A3D-4F58-B0E2-7C12D5A8F3B1}
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
 AppVerName={#MyAppName} {#MyAppVersion}
-AppPublisher=汐
+AppPublisher=anny
+AppCopyright=© 2026 anny
 DefaultDirName={localappdata}\Programs\RuijieAuth
 DefaultGroupName={#MyAppName}
 DisableProgramGroupPage=yes
@@ -29,7 +30,8 @@ AllowNoIcons=yes
 VersionInfoVersion={#MyAppVersion}
 VersionInfoProductName={#MyAppName}
 VersionInfoDescription={#MyAppName} 安装程序
-VersionInfoCompany=汐
+VersionInfoCompany=anny
+VersionInfoCopyright=© 2026 anny
 
 [Languages]
 Name: "chinesesimplified"; MessagesFile: "ChineseSimplified.isl"

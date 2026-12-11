@@ -1,4 +1,4 @@
-# 校园网自动认证
+﻿# 校园网自动认证
 
 Windows 托盘常驻的校园网（锐捷 ePortal）自动认证工具。连上校园 WiFi 就自动登录，掉线自动重试，无需手动打开浏览器点认证页。
 
@@ -41,12 +41,16 @@ Windows 托盘常驻的校园网（锐捷 ePortal）自动认证工具。连上�
 需要 .NET Framework 4.x（Win10/11 自带）与 Inno Setup 6。
 
 ```bat
-:: 编译 exe（生成 RuijieAuth.exe）
+:: 编译 exe（生成 RuijieAuth.exe，并注入版本资源）
 build.cmd
 
 :: 编译安装包（生成 dist\RuijieAuth-Setup-x.y.z.exe）
 "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" setup.iss
 ```
+
+`build.cmd` 分两步：先用系统自带 `csc.exe` 编译，再由 `add-versioninfo.ps1` 通过 `UpdateResource` 把 Win32 版本资源写进 exe。**这一步不能省**——`csc` 只写 .NET 程序集属性，不生成 Win32 版本资源，而资源管理器「详细信息」和任务管理器「启动-发布者」读的是后者，不写就是空白。
+
+注意 `add-versioninfo.ps1` 必须保存为 **UTF-8 with BOM**，否则 Windows PowerShell 5.1 会按 ANSI 解析，中文参数变乱码导致语法错误。
 
 改版本号：`RuijieAuth.cs` 的 `AssemblyVersion`/`AssemblyFileVersion` 与 `setup.iss` 的 `MyAppVersion` 保持一致。
 
